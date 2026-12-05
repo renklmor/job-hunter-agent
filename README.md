@@ -9,6 +9,12 @@ letters for the best matches and emails me a digest. I built it while looking fo
 
 It runs on GitHub Actions and needs no server. Each run reports its own LLM cost, and a hard cap keeps it bounded.
 
+> **About this project.** This is an example of how a job search can be partly
+> automated, built as a portfolio project to show how I approach AI automation. It
+> doesn't replace searching by hand. I still look for jobs myself, read every posting
+> and write every application myself. The pipeline gives me a shortlist and a first
+> draft, nothing more, and nothing is ever sent automatically.
+
 ## How it works
 
 ```mermaid
