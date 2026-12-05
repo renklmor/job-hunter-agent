@@ -216,3 +216,22 @@ def test_malformed_document_is_skipped_not_fatal():
     payload = json.loads((FIXTURES / "jobsch_search.json").read_text())
     payload["documents"].insert(0, {"title": "no id"})
     assert len(parse_search(payload)) == 4
+
+
+def test_jobsch_requests_pages_of_at_most_20():
+    import httpx
+
+    from jobhunter.sources.jobsch import JobsCh
+
+    seen_rows = []
+
+    def handler(request):
+        seen_rows.append(int(request.url.params["rows"]))
+        page = json.loads((FIXTURES / "jobsch_search.json").read_text())
+        page["num_pages"] = 2
+        return httpx.Response(200, json=page)
+
+    source = JobsCh(client=httpx.Client(transport=httpx.MockTransport(handler)))
+    jobs = list(source.search("x", "Zürich", 30))
+    assert seen_rows and max(seen_rows) <= 20
+    assert len(jobs) == 8  # two pages of four

@@ -18,6 +18,7 @@ from ..models import Job
 from .base import Source
 
 SEARCH_URL = "https://www.jobs.ch/api/v1/public/search"  # undocumented, used by the site itself
+PAGE_SIZE = 20  # the endpoint answers 422 for larger pages
 
 log = logging.getLogger(__name__)
 
@@ -73,7 +74,7 @@ class JobsCh(Source):
     name = "jobs.ch"
 
     def search(self, query: str, location: str, limit: int) -> Iterable[Job]:
-        rows = min(limit, 50)
+        rows = min(limit, PAGE_SIZE)
         page, seen = 1, 0
         while seen < limit:
             resp = self.client.get(
