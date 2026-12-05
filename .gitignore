@@ -1,0 +1,13 @@
+# personal data never goes into the repo
+profile.md
+*.pdf
+.env
+# run artefacts
+out/
+data/
+# python
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/

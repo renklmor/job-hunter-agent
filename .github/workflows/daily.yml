@@ -1,0 +1,63 @@
+name: Daily job hunt
+
+on:
+  schedule:
+    - cron: "0 6 * * 1-5"   # weekdays, 07:00 Zürich in winter
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Fetch and prefilter only, no LLM calls"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: job-hunt
+  cancel-in-progress: false
+
+jobs:
+  hunt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install .
+
+      # The SQLite file remembers which postings were already scored, so each one
+      # costs tokens only once. It holds only public metadata (title, company, URL, score).
+      - name: Restore seen-jobs database
+        uses: actions/cache/restore@v4
+        with:
+          path: data/jobs.sqlite
+          key: jobs-db-${{ github.run_id }}
+          restore-keys: jobs-db-
+
+      # Full digest (reasons, cover letters) goes by email only. The log and the
+      # step summary get the public funnel and the table of roles.
+      - name: Run
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PROFILE_MD: ${{ secrets.PROFILE_MD }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          DIGEST_TO: ${{ secrets.DIGEST_TO }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: jobhunter run $DRY_RUN
+
+      # Save even when the run fails late (e.g. email), so nothing is scored twice.
+      - name: Save seen-jobs database
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/jobs.sqlite
+          key: jobs-db-${{ github.run_id }}

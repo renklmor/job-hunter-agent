@@ -1,0 +1,29 @@
+# Which profile to score against. Never commit your real one: profile.md is git-ignored,
+# and in GitHub Actions the profile comes from the PROFILE_MD secret.
+profile_path = "profile.md"
+
+[search]
+queries = [
+    "werkstudent informatik",
+    "working student software",
+    "working student AI",
+    "werkstudent IT support",
+    "praktikum informatik teilzeit",
+]
+location = "Zürich"
+sources = ["jobs.ch"]          # "linkedin" exists but is experimental, see its module docstring
+limit_per_query = 30
+max_workload = 60              # drop postings that start above 60 %
+exclude_title_words = ["senior", "lead architect", "head of", "lehrstelle", "lernende"]
+
+[llm]
+model = "claude-opus-5-5"
+scoring_effort = "low"         # scoring is a short classification, low effort is enough
+letter_effort = "medium"
+language = "German"
+max_jobs_per_run = 40
+
+[output]
+cover_letters_for_top = 3
+directory = "out"
+database = "data/jobs.sqlite"
