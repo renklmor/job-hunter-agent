@@ -9,6 +9,8 @@ letters for the best matches and emails me a digest. I built it while looking fo
 
 It runs on GitHub Actions and needs no server. Each run reports its own LLM cost, and a hard cap keeps it bounded.
 
+Personal project, built in **December 2026**.
+
 > **About this project.** This is an example of how a job search can be partly
 > automated, built as a portfolio project to show how I approach AI automation. It
 > doesn't replace searching by hand. I still look for jobs myself, read every posting
@@ -100,6 +102,26 @@ jobhunter eval --model claude-sonnet-5-5   # compare a cheaper model
 ```
 
 <!-- Paste the output of a real eval run here. -->
+
+## Project structure
+
+```
+src/jobhunter/
+  cli.py          entry point: jobhunter run / eval
+  pipeline.py     fetch → de-duplicate → prefilter → score → draft → digest
+  sources/        job sources: jobsch.py (default), linkedin.py (experimental, off), base.py (interface)
+  store.py        SQLite store of postings already seen and scored
+  prefilter.py    rule-based filters before any LLM call
+  llm.py          Claude calls: scoring (structured output) and cover-letter drafts
+  models.py       Pydantic models (Job, Assessment)
+  digest.py       Markdown/HTML digest with funnel, cost and cache hit rate
+  notify.py       email delivery
+  evaluate.py     scorer evaluation against hand-labelled postings
+  config.py       loads config.toml
+tests/            offline tests with a fake scorer and recorded fixtures
+evals/            20 hand-labelled fictional postings for `jobhunter eval`
+.github/workflows ci.yml (lint + tests), daily.yml (weekday run), eval.yml
+```
 
 ## Run it yourself
 
